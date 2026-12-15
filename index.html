@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Leticia Oliveira | portfólio UGC</title>
-  <meta name="description" content="Portfólio UGC de Leticia Oliveira. Conteúdo de beleza, fitness e tech para marcas.">
+  <meta name="description" content="Portfólio UGC de Leticia Oliveira. Conteúdo de beleza, tecnologia e lifestyle para marcas.">
   <!-- Atualize estas tags se mudar o endereço do site, a foto de capa, o nome ou a frase. -->
   <meta property="og:title" content="Leticia Oliveira">
   <meta property="og:description" content="Crio vídeos que aproximam marcas de pessoas, com histórias que cabem na vida real.">
@@ -614,8 +614,8 @@
       byId('nichos-resumo').textContent = DADOS.nichosResumo;
       const tabs = [];
       const panels = [];
-      const query = new URLSearchParams(location.search).get('c');
-      const linkedIndex = query === null ? -1 : DADOS.nichos.findIndex(niche => slug(niche.nome) === slug(query));
+      const query = slug(new URLSearchParams(location.search).get('c') || '');
+      const linkedIndex = DADOS.nichos.findIndex(niche => slug(niche.nome) === query || niche.aliases?.includes(query));
 
       function select(index, focus = false) {
         tabs.forEach((tab, current) => {
@@ -841,7 +841,7 @@
       site: 'https://hellobyleticia.github.io/ugc/', // URL pública em HTTPS. Ao publicar, atualize também as tags OG no head.
       formspree: '', // URL inteira do formulário, ex.: https://formspree.io/f/SEU-ID.
       umami: '', // ID do site no Umami Cloud. Vazio desativa métricas.
-      nichosResumo: 'beleza, fitness e tech', // Resumo exibido acima das abas de nichos.
+      nichosResumo: 'beleza, tecnologia e lifestyle', // Resumo exibido acima das abas de nichos.
       frase: 'Crio vídeos que aproximam marcas de pessoas, com histórias que cabem na vida real.', // Sua promessa para as marcas.
       provas: [ // Coloque números reais ou prazos, ex.: '25+' ou '5 dias'.
         { valor: '', rotulo: 'vídeos gravados' },
@@ -850,7 +850,7 @@
       ],
       fotoCapa: 'midia/capa.jpg', // Retrato de capa. Use o mesmo arquivo na tag og:image.
       fotoSobre: 'midia/sobre.jpg', // Sua foto no dia a dia.
-      sobreTexto: 'Sou a Leticia, moro em Valencia, na Espanha, e crio conteúdo sobre beleza, fitness e tech. Gosto de mostrar como um produto entra no dia a dia e de traduzir seus benefícios em situações que as pessoas reconhecem.', // Apresentação em primeira pessoa.
+      sobreTexto: 'Sou a Leticia, moro em Valencia, na Espanha, e crio conteúdo sobre beleza, tecnologia e lifestyle. Gosto de mostrar como um produto entra no dia a dia e de traduzir seus benefícios em situações que as pessoas reconhecem.', // Apresentação em primeira pessoa.
       rotina: '', // Acrescente um detalhe verdadeiro da sua rotina.
       diferenciais: [ // Etapas e cuidados que fazem parte do seu trabalho.
         'Estudo a dor do cliente da marca.',
@@ -858,9 +858,9 @@
         'Entrego a edição pronta pra anúncio, com gancho forte e som tratado.',
       ],
       destaques: [ // Seus três melhores vídeos, com o mais forte em primeiro. "capa" é um poster local opcional.
-        { titulo: '', nicho: '', formato: '', video: 'midia/destaques/1.mp4', capa: '', res: '' },
-        { titulo: '', nicho: '', formato: '', video: 'midia/destaques/2.mp4', capa: '', res: '' },
-        { titulo: '', nicho: '', formato: '', video: 'midia/destaques/3.mp4', capa: '', res: '' },
+        { titulo: 'Secador Dyson', nicho: 'Beleza', formato: 'Tutorial', video: 'midia/destaques/1.mp4', capa: '', res: '' },
+        { titulo: 'Máscara Magic Cube', nicho: 'Beleza', formato: 'Tutorial', video: 'midia/destaques/2.mp4', capa: '', res: '' },
+        { titulo: 'Smoothie com Ninja', nicho: 'Lifestyle', formato: 'Tutorial de receita', video: 'midia/destaques/3.mp4', capa: '', res: '' },
       ], // Use ADS, review, unboxing, tutorial ou nativo em formato. Em res, só resultado real.
       nichos: [ // Cada pasta em midia/nichos tem o nome do nicho. Adicione mais objetos para mais vídeos.
         { nome: 'Beleza', videos: [
@@ -868,15 +868,15 @@
           { titulo: '', formato: '', video: 'midia/nichos/beleza/2.mp4', capa: '', res: '' },
           { titulo: '', formato: '', video: 'midia/nichos/beleza/3.mp4', capa: '', res: '' },
         ] },
-        { nome: 'Fitness', videos: [
-          { titulo: '', formato: '', video: 'midia/nichos/fitness/1.mp4', capa: '', res: '' },
-          { titulo: '', formato: '', video: 'midia/nichos/fitness/2.mp4', capa: '', res: '' },
-          { titulo: '', formato: '', video: 'midia/nichos/fitness/3.mp4', capa: '', res: '' },
+        { nome: 'Tecnologia', aliases: ['tech'], videos: [
+          { titulo: '', formato: '', video: 'midia/nichos/tecnologia/1.mp4', capa: '', res: '' },
+          { titulo: '', formato: '', video: 'midia/nichos/tecnologia/2.mp4', capa: '', res: '' },
+          { titulo: '', formato: '', video: 'midia/nichos/tecnologia/3.mp4', capa: '', res: '' },
         ] },
-        { nome: 'Tech', videos: [
-          { titulo: '', formato: '', video: 'midia/nichos/tech/1.mp4', capa: '', res: '' },
-          { titulo: '', formato: '', video: 'midia/nichos/tech/2.mp4', capa: '', res: '' },
-          { titulo: '', formato: '', video: 'midia/nichos/tech/3.mp4', capa: '', res: '' },
+        { nome: 'Lifestyle', videos: [
+          { titulo: '', formato: '', video: 'midia/nichos/lifestyle/1.mp4', capa: '', res: '' },
+          { titulo: '', formato: '', video: 'midia/nichos/lifestyle/2.mp4', capa: '', res: '' },
+          { titulo: '', formato: '', video: 'midia/nichos/lifestyle/3.mp4', capa: '', res: '' },
         ] },
       ],
       elogios: [ // Depoimentos reais com marca e contexto. "print" aceita um caminho local para a captura.
