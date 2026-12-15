@@ -107,7 +107,6 @@
     .training { display:flex; align-items:center; gap:9px; padding:10px 13px; border:1px solid var(--rose); border-radius:16px; background:#fff; font-size:13px; font-weight:700; }
     .training .symbol { color:var(--blue-deep); }
     .brand-strip { border-block:1px solid var(--line); background:#fff; overflow:hidden; display:flex; min-height:64px; align-items:center; }
-    .brand-strip.empty { justify-content:center; min-height:54px; text-align:center; font-size:13px; color:var(--muted); padding:10px 16px; background:repeating-linear-gradient(135deg,#fff 0 12px,#f4e9e7 12px 24px); }
     .brand-track { display:flex; width:max-content; animation:marquee 35s linear infinite; }
     .brand-strip:hover .brand-track, .brand-strip:focus-within .brand-track { animation-play-state:paused; }
     .brand-group { flex:0 0 auto; display:flex; align-items:center; gap:42px; padding:10px 21px; min-width:100vw; justify-content:space-around; }
@@ -153,13 +152,12 @@
     .review { min-width:0; min-height:170px; display:grid; align-content:start; gap:11px; border:1px solid #70534e; border-radius:20px; background:#4b3935; padding:19px; }
     .review .quote { color:var(--rose); font-size:42px; font-weight:800; height:27px; line-height:1; }
     .review blockquote { font-size:14px; overflow-wrap:anywhere; }
-    .review .stripe,.reviews .brand-empty { border-radius:12px; padding:11px; font-size:13px; color:#f0ede6; background:repeating-linear-gradient(135deg,#5b4540 0 10px,#513d39 10px 20px); }
+    .review .stripe { border-radius:12px; padding:11px; font-size:13px; color:#f0ede6; background:repeating-linear-gradient(135deg,#5b4540 0 10px,#513d39 10px 20px); }
     .review .source { display:flex; align-items:center; gap:9px; font-size:13px; line-height:1.4; }
     .source .initial { flex:0 0 31px; height:31px; display:grid; place-items:center; border-radius:8px; background:var(--rose); color:#141414; font-weight:800; }
     .source .context { color:#dfd9d2; font-size:12px; }
     .brands-list { margin-top:23px; }
     .brands-list h3 { margin-bottom:9px; }
-    .brand-empty { display:inline-block; }
     .brand-pills { display:flex; flex-wrap:wrap; gap:8px; list-style:none; padding:0; margin:0; }
     .brand-pills li { border:1px solid #77716a; border-radius:999px; padding:5px 10px; font-size:13px; }
     .contact { background:var(--rose-light); }
@@ -167,6 +165,8 @@
     .contact-intro h2 { max-width:17ch; }
     .contact-intro h2 span { color:var(--blue-deep); }
     .contact-intro p { margin:11px 0 17px; font-size:16px; }
+    .contact .actions .button { min-width:0; max-width:100%; }
+    .contact-address { min-width:0; overflow-wrap:anywhere; }
     .contact-intro .spark { z-index:-1; right:14%; top:20%; font-size:clamp(35px,8vw,96px); }
     .contact-intro .spark.pink { top:53%; right:7%; font-size:clamp(22px,4vw,54px); }
     .faq { margin-top:28px; }
@@ -269,7 +269,7 @@
         <a href="#sobre">Sobre mim</a>
         <a href="#destaques">Portfólio</a>
         <a class="nav-detail" href="#nichos">Nichos</a>
-        <a class="nav-detail" href="#depoimentos">O que as marcas falam</a>
+        <a class="nav-detail" href="#depoimentos" hidden>O que as marcas falam</a>
         <a class="nav-contact" href="#contato">Contato</a>
       </div>
     </nav>
@@ -308,7 +308,7 @@
       </div>
     </section>
 
-    <div class="brand-strip" id="faixa-marcas" aria-label="Marcas atendidas"></div>
+    <div class="brand-strip" id="faixa-marcas" aria-label="Marcas atendidas" hidden></div>
 
     <section class="section highlights" id="destaques" aria-labelledby="titulo-destaques">
       <div class="wrap">
@@ -326,11 +326,11 @@
       </div>
     </section>
 
-    <section class="section reviews" id="depoimentos" aria-labelledby="titulo-depoimentos">
+    <section class="section reviews" id="depoimentos" aria-labelledby="titulo-depoimentos" hidden>
       <div class="wrap">
         <h2 class="section-title" id="titulo-depoimentos">O que as marcas falam</h2>
         <div class="review-grid" id="elogios"></div>
-        <div class="brands-list">
+        <div class="brands-list" hidden>
           <h3>Marcas que já atendi</h3>
           <div id="marcas"></div>
         </div>
@@ -476,12 +476,9 @@
 
     function renderBrands() {
       const strip = byId('faixa-marcas');
-      if (!DADOS.marcas.length) {
-        strip.classList.add('empty');
-        strip.textContent = 'Adicione aqui os logos ou os nomes das marcas que você já atendeu.';
-        byId('marcas').append(el('div', 'brand-empty', 'Adicione os nomes das marcas atendidas.'));
-        return;
-      }
+      if (!DADOS.marcas.length) return;
+      strip.hidden = false;
+      byId('marcas').parentElement.hidden = false;
       const track = el('div', 'brand-track');
       const group = el('div', 'brand-group');
       for (const brand of DADOS.marcas) group.append(brandLabel(brand));
@@ -706,7 +703,11 @@
     }
 
     function renderReviews() {
-      for (const item of DADOS.elogios) {
+      const reviews = DADOS.elogios.filter(item => item.texto.trim() || item.print?.trim());
+      if (!reviews.length) return;
+      byId('depoimentos').hidden = false;
+      document.querySelector('.nav-links a[href="#depoimentos"]').hidden = false;
+      for (const item of reviews) {
         const card = el('article', 'review');
         const quote = el('div', 'quote', '“');
         quote.setAttribute('aria-hidden', 'true');
@@ -764,9 +765,14 @@
       const number = DADOS.whatsapp.replace(/\D/g, '');
       const first = DADOS.nome.split(' ')[0];
       const message = 'Oi, ' + first + '! Vi seu portfólio e quero conversar sobre vídeos pra minha marca.';
+      const email = {
+        kind: 'email',
+        text: DADOS.email,
+        url: 'mailto:' + DADOS.email + '?subject=' + encodeURIComponent('Orçamento de vídeos UGC') + '&body=' + encodeURIComponent(message),
+      };
       const contact = number
         ? { kind: 'whatsapp', text: 'Falar pelo WhatsApp', url: 'https://wa.me/' + number + '?text=' + encodeURIComponent(message) }
-        : { kind: 'email', text: 'Enviar e-mail', url: 'mailto:' + DADOS.email + '?subject=' + encodeURIComponent('Orçamento de vídeos UGC') + '&body=' + encodeURIComponent(message) };
+        : email;
       function applyContact(link, action) {
         link.href = action.url;
         if (action.url.startsWith('https://')) {
@@ -777,7 +783,9 @@
         return link;
       }
       function contactButton(action, primary = false) {
-        return applyContact(el('a', 'button' + (primary ? ' primary' : ''), action.text), action);
+        const link = el('a', 'button' + (primary ? ' primary' : ''));
+        link.append(el('span', 'contact-address', action.text));
+        return applyContact(link, action);
       }
 
       const buttons = byId('botoes-contato');
@@ -789,10 +797,12 @@
         floating.title = contact.text;
         floating.hidden = false;
       }
+      if (number && DADOS.email) buttons.append(contactButton(email));
       if (DADOS.instagram) {
+        const handle = DADOS.instagram.replace(/^@/, '');
         buttons.append(contactButton({
-          kind: 'instagram', text: 'Instagram',
-          url: 'https://www.instagram.com/' + encodeURIComponent(DADOS.instagram.replace(/^@/, '')) + '/',
+          kind: 'instagram', text: '@' + handle,
+          url: 'https://www.instagram.com/' + encodeURIComponent(handle) + '/',
         }));
       }
 
