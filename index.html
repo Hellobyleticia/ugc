@@ -122,8 +122,9 @@
     .video-hit:focus-visible { outline-offset:-4px; z-index:1; }
     .video-hit:disabled { opacity:1; }
     .video-hit > .ratio { width:100%; aspect-ratio:9/16; position:relative; overflow:hidden; }
-    .video-hit video,.video-hit .missing { position:absolute; inset:0; width:100%; height:100%; }
-    .video-hit video { object-fit:contain; background:#17151a; }
+    .video-hit video,.video-hit .video-poster,.video-hit .missing { position:absolute; inset:0; width:100%; height:100%; }
+    .video-hit video,.video-poster { object-fit:contain; background:#17151a; }
+    .video-hit.is-playing .video-poster { display:none; }
     .play {
       position:absolute; bottom:12px; right:12px; width:42px; height:42px;
       display:grid; place-items:center; border-radius:50%; background:var(--ink); color:#fff; font-size:16px;
@@ -561,7 +562,19 @@
       video.setAttribute('muted', '');
       video.playsInline = true;
       video.preload = 'metadata';
-      if (item.capa) video.poster = item.capa;
+      if (item.capa) {
+        video.poster = item.capa;
+        const poster = el('img', 'video-poster');
+        poster.alt = '';
+        poster.hidden = true;
+        poster.addEventListener('load', () => { poster.hidden = false; }, { once:true });
+        poster.src = item.capa;
+        area.insertBefore(poster, play);
+        video.addEventListener('playing', () => button.classList.add('is-playing'));
+        video.addEventListener('pause', () => button.classList.remove('is-playing'));
+        video.addEventListener('ended', () => button.classList.remove('is-playing'));
+        video.addEventListener('error', () => poster.remove(), { once:true });
+      }
       if (featured) {
         featuredVideo = video;
         video.loop = true;
@@ -864,8 +877,8 @@
       ], // Use ADS, review, unboxing, tutorial ou nativo em formato. Em res, só resultado real.
       nichos: [ // Cada pasta em midia/nichos tem o nome do nicho. Adicione mais objetos para mais vídeos.
         { nome: 'Beleza', videos: [
-          { titulo: '', formato: '', video: 'midia/nichos/beleza/1.mp4', capa: '', res: '' },
-          { titulo: '', formato: '', video: 'midia/nichos/beleza/2.mp4', capa: '', res: '' },
+          { titulo: 'Eucerin UreaRepair', formato: 'Nativo', video: 'midia/nichos/beleza/1.mp4', capa: 'midia/nichos/beleza/capa-eucerin.jpg', res: '' },
+          { titulo: 'CC Crème Erborian', formato: 'Nativo', video: 'midia/nichos/beleza/2.mp4', capa: '', res: '' },
           { titulo: '', formato: '', video: 'midia/nichos/beleza/3.mp4', capa: '', res: '' },
         ] },
         { nome: 'Tecnologia', aliases: ['tech'], videos: [
