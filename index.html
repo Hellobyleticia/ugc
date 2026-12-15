@@ -382,11 +382,14 @@
   <script>
     const byId = id => document.getElementById(id);
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const reviewPosters = ['localhost', '127.0.0.1'].includes(location.hostname)
+      && new URLSearchParams(location.search).get('capas') === '1';
     const hoverPointer = matchMedia('(hover: hover) and (pointer: fine)');
     const player = byId('player');
     const playerVideo = player.querySelector('video');
     let featuredVideo;
     let featuredVisible = false;
+    let featuredStart;
 
     function el(tag, className = '', content = '') {
       const node = document.createElement(tag);
@@ -501,12 +504,23 @@
     }
 
     function syncFeatured() {
-      if (!featuredVideo) return;
-      if (featuredVisible && !reducedMotion.matches && !player.open && !document.hidden) {
-        playQuietly(featuredVideo);
-      } else {
-        featuredVideo.pause();
+      const video = featuredVideo;
+      if (!video || !featuredVisible || reviewPosters || reducedMotion.matches || player.open || document.hidden) {
+        clearTimeout(featuredStart);
+        featuredStart = undefined;
+        video?.pause();
+        return;
       }
+      if (!video.paused || featuredStart !== undefined) return;
+      if (!video.poster) {
+        playQuietly(video);
+        return;
+      }
+      // Dá tempo para ver a capa quando o cartão entra na área visível.
+      featuredStart = setTimeout(() => {
+        featuredStart = undefined;
+        playQuietly(video);
+      }, 2100);
     }
 
     function openVideo(item, title) {
@@ -578,9 +592,8 @@
       if (featured) {
         featuredVideo = video;
         video.loop = true;
-        video.autoplay = !reducedMotion.matches;
         const observer = new IntersectionObserver(([entry]) => {
-          featuredVisible = entry.isIntersecting;
+          featuredVisible = entry.intersectionRatio >= .35;
           syncFeatured();
         }, { threshold: .35 });
         observer.observe(button);
@@ -588,11 +601,12 @@
           observer.disconnect();
           featuredVideo = undefined;
           featuredVisible = false;
+          syncFeatured();
         }, { once:true });
         video.addEventListener('play', syncFeatured);
       } else {
         button.addEventListener('pointerenter', event => {
-          if (!button.disabled && event.pointerType === 'mouse' && hoverPointer.matches && !reducedMotion.matches) {
+          if (!reviewPosters && !button.disabled && event.pointerType === 'mouse' && hoverPointer.matches && !reducedMotion.matches) {
             playQuietly(video);
           }
         });
@@ -871,23 +885,23 @@
         'Entrego a edição pronta pra anúncio, com gancho forte e som tratado.',
       ],
       destaques: [ // Seus três melhores vídeos, com o mais forte em primeiro. "capa" é um poster local opcional.
-        { titulo: 'Secador Dyson', nicho: 'Beleza', formato: 'Tutorial', video: 'midia/destaques/1.mp4', capa: '', res: '' },
-        { titulo: 'Máscara Magic Cube', nicho: 'Beleza', formato: 'Tutorial', video: 'midia/destaques/2.mp4', capa: '', res: '' },
-        { titulo: 'Smoothie com Ninja', nicho: 'Lifestyle', formato: 'Tutorial de receita', video: 'midia/destaques/3.mp4', capa: '', res: '' },
+        { titulo: 'Secador Dyson', nicho: 'Beleza', formato: 'Tutorial', video: 'midia/destaques/1.mp4', capa: 'midia/destaques/capa-dyson.jpg', res: '' },
+        { titulo: 'Máscara Medicube', nicho: 'Beleza', formato: 'Tutorial', video: 'midia/destaques/2.mp4', capa: 'midia/destaques/capa-medicube.jpg', res: '' },
+        { titulo: 'Smoothie com Ninja', nicho: 'Lifestyle', formato: 'Tutorial de receita', video: 'midia/destaques/3.mp4', capa: 'midia/destaques/capa-ninja.jpg', res: '' },
       ], // Use ADS, review, unboxing, tutorial ou nativo em formato. Em res, só resultado real.
       nichos: [ // Cada pasta em midia/nichos tem o nome do nicho. Adicione mais objetos para mais vídeos.
         { nome: 'Beleza', videos: [
           { titulo: 'Eucerin UreaRepair', formato: 'Nativo', video: 'midia/nichos/beleza/1.mp4', capa: 'midia/nichos/beleza/capa-eucerin.jpg', res: '' },
-          { titulo: 'CC Crème Erborian', formato: 'Nativo', video: 'midia/nichos/beleza/2.mp4', capa: '', res: '' },
+          { titulo: 'CC Crème Erborian', formato: 'Nativo', video: 'midia/nichos/beleza/2.mp4', capa: 'midia/nichos/beleza/capa-erborian.jpg', res: '' },
           { titulo: '', formato: '', video: 'midia/nichos/beleza/3.mp4', capa: '', res: '' },
         ] },
         { nome: 'Tecnologia', aliases: ['tech'], videos: [
-          { titulo: '', formato: '', video: 'midia/nichos/tecnologia/1.mp4', capa: '', res: '' },
-          { titulo: '', formato: '', video: 'midia/nichos/tecnologia/2.mp4', capa: '', res: '' },
+          { titulo: 'Remitly', formato: 'Nativo', video: 'midia/nichos/tecnologia/1.mp4', capa: '', res: '' },
+          { titulo: 'Influee', formato: 'Nativo', video: 'midia/nichos/tecnologia/2.mp4', capa: '', res: '' },
           { titulo: '', formato: '', video: 'midia/nichos/tecnologia/3.mp4', capa: '', res: '' },
         ] },
         { nome: 'Lifestyle', videos: [
-          { titulo: '', formato: '', video: 'midia/nichos/lifestyle/1.mp4', capa: '', res: '' },
+          { titulo: 'Unboxing de escova de dentes', formato: 'Unboxing', video: 'midia/nichos/lifestyle/1.mp4', capa: '', res: '' },
           { titulo: '', formato: '', video: 'midia/nichos/lifestyle/2.mp4', capa: '', res: '' },
           { titulo: '', formato: '', video: 'midia/nichos/lifestyle/3.mp4', capa: '', res: '' },
         ] },
@@ -940,10 +954,7 @@
       syncFeatured();
     });
     document.addEventListener('visibilitychange', syncFeatured);
-    reducedMotion.addEventListener('change', () => {
-      if (featuredVideo) featuredVideo.autoplay = !reducedMotion.matches;
-      syncFeatured();
-    });
+    reducedMotion.addEventListener('change', syncFeatured);
 
     if (DADOS.umami.trim()) {
       const script = el('script');
