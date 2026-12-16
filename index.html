@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Leticia Oliveira | portfólio UGC</title>
-  <meta name="description" content="Portfólio UGC de Leticia Oliveira. Conteúdo de beleza, tecnologia e lifestyle para marcas.">
+  <title>Letícia Oliveira | portfólio UGC</title>
+  <meta name="description" content="Portfólio UGC de Letícia Oliveira. Conteúdo de beleza, lifestyle, wellness e tecnologia para marcas.">
   <!-- Atualize estas tags se mudar o endereço do site, a foto de capa, o nome ou a frase. -->
-  <meta property="og:title" content="Leticia Oliveira">
-  <meta property="og:description" content="Crio vídeos que aproximam marcas de pessoas, com histórias que cabem na vida real.">
+  <meta property="og:title" content="Letícia Oliveira">
+  <meta property="og:description" content="Transformo produtos em experiências e conteúdo em conexão.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://hellobyleticia.github.io/ugc/">
   <meta property="og:image" content="https://hellobyleticia.github.io/ugc/midia/capa.jpg">
@@ -65,9 +65,9 @@
     .hero { position:relative; isolation:isolate; overflow:hidden; background:var(--paper); }
     .hero-grid { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); align-items:center; min-height:clamp(590px,58vw,810px); }
     .hero-copy { position:relative; z-index:1; padding-block:clamp(44px,7vw,98px); }
-    .hero h1 { margin:13px 0 20px; font:600 clamp(72px,10.5vw,150px)/.8 var(--serif); letter-spacing:-.055em; }
+    .hero h1 { margin:13px 0 20px; font:600 clamp(55px,8.5vw,130px)/.84 var(--serif); letter-spacing:-.055em; text-transform:uppercase; }
     .hero h1 .last-name { display:block; font-style:italic; }
-    .specialty { font-size:clamp(12px,1.25vw,15px); font-weight:700; letter-spacing:.2em; text-transform:uppercase; }
+    .specialty { max-width:32ch; margin-bottom:13px; font-size:clamp(12px,1.25vw,15px); font-weight:700; letter-spacing:.04em; }
     .pitch { max-width:32ch; margin-bottom:25px; font-size:clamp(17px,2.1vw,25px); line-height:1.42; }
     .proofs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
     .proof { display:inline-flex; align-items:center; gap:7px; padding:5px 10px; font-size:12px; font-weight:600; background:var(--sky); border-radius:999px; }
@@ -100,7 +100,8 @@
     .about-grid .photo { aspect-ratio:4/4; border-radius:26px; border:1px solid #ead3d3; }
     .about h2 { margin-bottom:13px; }
     .about p { color:var(--muted); max-width:57ch; }
-    .about .routine { margin:8px 0 0; display:inline-flex; border-radius:9px; padding:3px 9px; font-size:12px; }
+    .about .routine { margin-top:17px; }
+    .about .routine h3 { margin-bottom:5px; }
     .differences { display:grid; gap:8px; margin:19px 0 14px; }
     .difference { display:flex; align-items:center; gap:11px; padding:9px 12px; border:1px solid #e8ded6; border-radius:16px; background:#fff; font-size:14px; font-weight:600; }
     .difference .symbol { flex:0 0 36px; display:grid; place-items:center; height:36px; color:var(--blue-deep); border-radius:10px; background:var(--sky); }
@@ -144,6 +145,7 @@
     .niche-title { display:flex; gap:10px 15px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
     .niche-title h3 { font-size:25px; }
     .niche-note { font-size:12px; color:var(--muted); border-radius:999px; padding:3px 9px; }
+    .niche-empty { padding:18px 20px; border:1px solid var(--line); border-radius:17px; color:var(--muted); background:var(--paper); }
     .rail { display:grid; grid-auto-flow:column; grid-auto-columns:clamp(165px,26%,245px); gap:12px; overflow-x:auto; padding:2px 3px 8px; scroll-snap-type:x mandatory; scrollbar-color:var(--blue) #e1e8ed; }
     .rail .video-card { scroll-snap-align:start; }
     .reviews { color:#fff; background:#3b2d29; }
@@ -215,7 +217,7 @@
       .about-grid { grid-template-columns:minmax(0,1fr); }
       .hero-grid { grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); min-height:clamp(395px,76vw,530px); }
       .hero-copy { padding-block:39px 58px; }
-      .hero h1 { margin-block:13px 15px; font-size:clamp(45px,12.9vw,88px); }
+      .hero h1 { margin-block:13px 15px; font-size:clamp(34px,10.4vw,70px); }
       .pitch { max-width:min(27ch,43vw); margin-bottom:17px; font-size:clamp(14px,2.7vw,17px); }
       .hero .actions { gap:7px; }
       .hero .button { min-height:38px; padding:7px 12px; font-size:12px; }
@@ -279,8 +281,8 @@
     <section class="hero" id="capa" aria-labelledby="nome">
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <p class="specialty" id="especialidade"></p>
           <h1 id="nome"></h1>
+          <p class="specialty" id="especialidade"></p>
           <p class="pitch" id="frase"></p>
           <div class="proofs" id="provas" hidden></div>
           <div class="actions">
@@ -301,7 +303,10 @@
         <div>
           <h2 id="titulo-sobre">Sobre mim</h2>
           <p id="sobre-texto"></p>
-          <p id="rotina" class="stripe routine" hidden>Acrescente aqui um detalhe real da sua rotina.</p>
+          <div class="routine" id="detalhe-rotina" hidden>
+            <h3>Detalhe da rotina</h3>
+            <p id="rotina"></p>
+          </div>
           <div class="differences" id="diferenciais"></div>
           <div class="training"><span class="symbol" aria-hidden="true">✦</span> Formada no Método Profissão do Futuro · aluna da Rafa Chagas</div>
         </div>
@@ -431,7 +436,7 @@
       const [first, ...rest] = DADOS.nome.split(' ');
       const last = el('span', 'last-name', rest.join(' '));
       byId('nome').append(first, ' ', last);
-      byId('especialidade').textContent = 'UGC creator';
+      byId('especialidade').textContent = DADOS.especialidade;
       byId('frase').textContent = DADOS.frase;
 
       const proofs = byId('provas');
@@ -447,12 +452,10 @@
 
     function renderAbout() {
       byId('sobre-texto').textContent = DADOS.sobreTexto;
-      const routine = byId('rotina');
       if (DADOS.rotina) {
-        routine.classList.remove('stripe', 'routine');
-        routine.textContent = DADOS.rotina;
+        byId('rotina').textContent = DADOS.rotina;
+        byId('detalhe-rotina').hidden = false;
       }
-      routine.hidden = false;
       loadPhoto(byId('foto-sobre'), DADOS.fotoSobre, DADOS.nome + ' no dia a dia', 'Foto do dia a dia',
         'Coloque uma foto sua numa situação da sua rotina.');
       DADOS.diferenciais.forEach((text, index) => {
@@ -675,6 +678,11 @@
         byId('paineis').append(panel);
 
         const heading = el('div', 'niche-title');
+        if (!niche.videos.length) {
+          heading.append(el('h3', '', niche.nome));
+          panel.append(heading, el('p', 'niche-empty', 'Vídeos em breve.'));
+          return;
+        }
         const note = el('span', 'stripe niche-note', 'mínimo 3 vídeos: com menos, tire o nicho');
         heading.append(el('h3', '', niche.nome), note);
         const rail = el('div', 'rail');
@@ -871,15 +879,16 @@
 
     // Edite seus dados aqui. Título, descrição e tags OG no head são estáticos para as prévias do WhatsApp.
     const DADOS = {
-      nome: 'Leticia Oliveira', // Nome exibido na capa, no menu e no rodapé.
+      nome: 'Letícia Oliveira', // Nome exibido na capa, no menu e no rodapé.
       instagram: '@hello.byleticia', // Perfil do Instagram, com ou sem @.
       whatsapp: '', // Número com código do país e DDD; use apenas dígitos. Vazio usa e-mail.
       email: 'hello.byleticia@gmail.com', // E-mail para receber mensagens de marcas.
       site: 'https://hellobyleticia.github.io/ugc/', // URL pública em HTTPS. Ao publicar, atualize também as tags OG no head.
       formspree: '', // URL inteira do formulário, ex.: https://formspree.io/f/SEU-ID.
       umami: '', // ID do site no Umami Cloud. Vazio desativa métricas.
-      nichosResumo: 'beleza, tecnologia e lifestyle', // Resumo exibido acima das abas de nichos.
-      frase: 'Crio vídeos que aproximam marcas de pessoas, com histórias que cabem na vida real.', // Sua promessa para as marcas.
+      especialidade: 'UGC Creator | Beauty • Lifestyle • Wellness • Tech', // Linha exibida abaixo do nome na capa.
+      nichosResumo: 'beleza, lifestyle, wellness e tecnologia', // Resumo exibido acima das abas de nichos.
+      frase: 'Transformo produtos em experiências e conteúdo em conexão.', // Sua promessa para as marcas.
       provas: [ // Coloque números reais ou prazos, ex.: '25+' ou '5 dias'.
         { valor: '', rotulo: 'vídeos gravados' },
         { valor: '', rotulo: 'marcas atendidas' },
@@ -887,8 +896,8 @@
       ],
       fotoCapa: 'midia/capa.jpg', // Retrato de capa. Use o mesmo arquivo na tag og:image.
       fotoSobre: 'midia/sobre.jpg', // Sua foto no dia a dia.
-      sobreTexto: 'Sou a Leticia, moro em Valencia, na Espanha, e crio conteúdo sobre beleza, tecnologia e lifestyle. Gosto de mostrar como um produto entra no dia a dia e de traduzir seus benefícios em situações que as pessoas reconhecem.', // Apresentação em primeira pessoa.
-      rotina: '', // Acrescente um detalhe verdadeiro da sua rotina.
+      sobreTexto: 'Sou Letícia, brasileira, tenho 35 anos, moro na Espanha e sou apaixonada por beleza, autocuidado e bem-estar. Antes de ser criadora, sou consumidora. Por isso, crio os conteúdos que eu mesma gostaria de assistir antes de comprar um produto: reais, envolventes e capazes de transmitir confiança.', // Apresentação em primeira pessoa.
+      rotina: 'Adoro descobrir e experimentar produtos que tornam a minha rotina mais prática, bonita e prazerosa, compartilhando experiências de forma genuína.', // Detalhe da rotina.
       diferenciais: [ // Etapas e cuidados que fazem parte do seu trabalho.
         'Estudo a dor do cliente da marca.',
         'Escrevo o roteiro e envio para a marca aprovar antes de gravar.',
@@ -915,6 +924,7 @@
           { titulo: '', formato: '', video: 'midia/nichos/lifestyle/2.mp4', capa: '', res: '' },
           { titulo: '', formato: '', video: 'midia/nichos/lifestyle/3.mp4', capa: '', res: '' },
         ] },
+        { nome: 'Wellness', videos: [] },
       ],
       elogios: [ // Depoimentos reais com marca e contexto. "print" aceita um caminho local para a captura.
         { texto: '', marca: '', detalhe: '', print: '' },
