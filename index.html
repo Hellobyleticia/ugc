@@ -144,7 +144,6 @@
     .tabs button[aria-selected="true"] { color:#fff; border-color:var(--blue); color:var(--blue-deep); background:var(--sky); }
     .niche-title { display:flex; gap:10px 15px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
     .niche-title h3 { font-size:25px; }
-    .niche-note { font-size:12px; color:var(--muted); border-radius:999px; padding:3px 9px; }
     .niche-empty { padding:18px 20px; border:1px solid var(--line); border-radius:17px; color:var(--muted); background:var(--paper); }
     .rail { display:grid; grid-auto-flow:column; grid-auto-columns:clamp(165px,26%,245px); gap:12px; overflow-x:auto; padding:2px 3px 8px; scroll-snap-type:x mandatory; scrollbar-color:var(--blue) #e1e8ed; }
     .rail .video-card { scroll-snap-align:start; }
@@ -560,10 +559,6 @@
         "Vídeos próximamente.",
         "Videos coming soon."
       ],
-      "mínimo 3 vídeos: com menos, tire o nicho": [
-        "Mínimo de 3 vídeos por nicho.",
-        "At least 3 videos per niche."
-      ],
       "cole aqui a frase ou o print real da marca": [
         "Añade aquí un testimonio o una captura original de la marca.",
         "Add an actual quote or screenshot from the brand here."
@@ -901,7 +896,7 @@
       }
     }
 
-    function videoCard(item, { featured = false, inHighlights = false, index = 0, onReady = () => {} } = {}) {
+    function videoCard(item, { featured = false, inHighlights = false, index = 0 } = {}) {
       const card = el('article', featured ? 'video-card featured' : 'video-card');
       const title = item.titulo || (inHighlights ? 'Destaque ' : 'Vídeo ') + (index + 1);
       const button = el('button', 'video-hit');
@@ -983,7 +978,6 @@
         fallback.hidden = true;
         play.hidden = false;
         button.disabled = false;
-        onReady(true);
         if (featured) syncFeatured();
       });
       video.addEventListener('error', () => {
@@ -991,7 +985,6 @@
         fallback.hidden = false;
         play.hidden = true;
         button.disabled = true;
-        onReady(false);
       });
       button.addEventListener('click', () => {
         video.pause();
@@ -1043,28 +1036,20 @@
         byId('paineis').append(panel);
 
         const heading = el('div', 'niche-title');
+        heading.append(el('h3', '', niche.nome));
+        panel.append(heading);
         if (!niche.videos.length) {
-          heading.append(el('h3', '', niche.nome));
-          panel.append(heading, el('p', 'niche-empty', 'Vídeos em breve.'));
+          panel.append(el('p', 'niche-empty', 'Vídeos em breve.'));
           return;
         }
-        const note = el('span', 'stripe niche-note', 'mínimo 3 vídeos: com menos, tire o nicho');
-        heading.append(el('h3', '', niche.nome), note);
+
         const rail = el('div', 'rail');
-        const ready = new Set();
         const slots = Math.max(3, niche.videos.length);
         for (let videoIndex = 0; videoIndex < slots; videoIndex++) {
           const item = niche.videos[videoIndex] || {};
-          rail.append(videoCard(item, {
-            index: videoIndex,
-            onReady(available) {
-              if (available) ready.add(item.video);
-              else ready.delete(item.video);
-              note.hidden = ready.size >= 3;
-            },
-          }));
+          rail.append(videoCard(item, { index: videoIndex }));
         }
-        panel.append(heading, rail);
+        panel.append(rail);
       });
 
       select(linkedIndex >= 0 ? linkedIndex : 0);
